@@ -39,7 +39,7 @@ class PasswordResetTest extends TestCase
         $this->post('/forgot-password', ['email' => $user->email]);
 
         Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-            $response = $this->get('/reset-password/'.$notification->token);
+            $response = $this->get('/reset-password/' . $notification->token);
 
             $response->assertStatus(200);
 
@@ -69,5 +69,37 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+    public function test_password_reset_email_is_in_spanish(): void
+    {
+        Notification::fake();
+
+        app()->setLocale('es');
+
+        $user = User::factory()->create();
+
+        $this->post('/forgot-password', [
+            'email' => $user->email,
+        ]);
+
+        Notification::assertSentTo(
+            $user,
+            ResetPassword::class,
+            function (ResetPassword $notification) use ($user) {
+                $mail = $notification->toMail($user);
+
+                $this->assertSame(
+                    'Restablecé tu contraseña',
+                    $mail->subject
+                );
+
+                $this->assertSame(
+                    'Restablecer contraseña',
+                    $mail->actionText
+                );
+
+                return true;
+            }
+        );
     }
 }
