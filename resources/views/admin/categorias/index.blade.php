@@ -61,7 +61,7 @@
                                     :action="route('admin.categorias.destroy', $categoria)"
                                     method="DELETE"
                                     titulo="Dar de baja categoría"
-                                    mensaje="¿Querés dar de baja la categoría {{ $categoria->nombre }}?"
+                                    :mensaje="'¿Querés dar de baja la categoría '.$categoria->nombre.'?'"
                                     texto-confirmar="Dar de baja" />
                             </td>
                         </tr>

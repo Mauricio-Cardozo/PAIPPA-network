@@ -63,7 +63,7 @@
                                     :action="route('admin.productos.destroy', $producto)"
                                     method="DELETE"
                                     titulo="Dar de baja producto"
-                                    mensaje="¿Querés dar de baja el producto {{ $producto->nombre }}?"
+                                    :mensaje="'¿Querés dar de baja el producto '.$producto->nombre.'?'"
                                     texto-confirmar="Dar de baja" />
                             </td>
                         </tr>

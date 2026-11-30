@@ -92,7 +92,7 @@
                                     :action="route('admin.feriantes.destroy', $feriante)"
                                     method="DELETE"
                                     titulo="Dar de baja feriante"
-                                    mensaje="¿Querés dar de baja al feriante {{ $feriante->nombre }}?"
+                                    :mensaje="'¿Querés dar de baja al feriante '.$feriante->nombre.'?'"
                                     texto-confirmar="Dar de baja" />
                             </td>
                         </tr>
