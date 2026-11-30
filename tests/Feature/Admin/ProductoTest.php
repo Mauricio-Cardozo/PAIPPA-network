@@ -42,6 +42,20 @@ class ProductoTest extends TestCase
     }
 
     #[Test]
+    public function la_baja_se_confirma_con_un_modal_y_no_con_el_del_navegador(): void
+    {
+        // Un apóstrofo rompía el confirm('...') de antes; en el modal se muestra como texto común.
+        Producto::factory()->create(['nombre' => "Tomate D'Agostino"]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('admin.productos.index'))
+            ->assertOk()
+            ->assertSee('Dar de baja producto')
+            ->assertSee("¿Querés dar de baja el producto Tomate D'Agostino?")
+            ->assertDontSee('confirm(', false);
+    }
+
+    #[Test]
     public function no_se_da_de_baja_un_producto_con_ofertas(): void
     {
         $oferta = Oferta::factory()->create();

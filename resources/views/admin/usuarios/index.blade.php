@@ -94,7 +94,7 @@
                                     :action="route('admin.usuarios.bloquear', $usuario)"
                                     method="PATCH"
                                     titulo="Bloquear usuario"
-                                    mensaje="¿Querés bloquear a {{ $usuario->name }}?"
+                                    :mensaje="'¿Querés bloquear a '.$usuario->name.'?'"
                                     texto-confirmar="Bloquear" />
 
                                 @endif
