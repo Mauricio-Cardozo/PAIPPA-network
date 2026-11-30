@@ -208,6 +208,7 @@ Mensajes cortos con la clave de Jira: `PAI-12: valida feriante antes de publicar
 ## Documentación
 
 - Plan de desarrollo tarea por tarea: [`docs/plan-desarrollo.md`](docs/plan-desarrollo.md).
+- Manual técnico: [`docs/manual-tecnico.md`](docs/manual-tecnico.md).
 - Pruebas de seguridad y de rendimiento: [`docs/pruebas`](docs/pruebas).
 - Evidencias de pruebas manuales: [`docs/evidencias`](docs/evidencias).
 - Requerimientos (ERS), diseño (arquitectura, DER y diccionario de datos) y manuales: en la carpeta del grupo entregada a la cátedra.
