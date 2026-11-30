@@ -67,7 +67,7 @@
                                     :action="route('admin.ferias.destroy', $feria)"
                                     method="DELETE"
                                     titulo="Dar de baja feria"
-                                    mensaje="¿Querés dar de baja la feria {{ $feria->nombre }}?"
+                                    :mensaje="'¿Querés dar de baja la feria '.$feria->nombre.'?'"
                                     texto-confirmar="Dar de baja" />
                             </td>
                         </tr>

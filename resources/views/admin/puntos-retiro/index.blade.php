@@ -63,7 +63,7 @@
                                     :action="route('admin.puntos-retiro.destroy', $punto)"
                                     method="DELETE"
                                     titulo="Dar de baja punto de retiro"
-                                    mensaje="¿Querés dar de baja el punto {{ $punto->nombre }}?"
+                                    :mensaje="'¿Querés dar de baja el punto '.$punto->nombre.'?'"
                                     texto-confirmar="Dar de baja" />
                             </td>
                         </tr>

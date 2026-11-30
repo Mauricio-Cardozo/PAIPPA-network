@@ -7,40 +7,47 @@
 'textoConfirmar' => 'Confirmar',
 ])
 
-<x-modal :name="$name" focusable>
+{{-- «contents» saca este div del flujo: así el space-x-3 de la celda no le suma margen al modal --}}
+<div class="contents">
+    <x-modal :name="$name" max-width="md" focusable>
 
-    <form
-        method="POST"
-        action="{{ $action }}"
-        class="p-6">
-        @csrf
+        {{-- text-left y whitespace-normal: el modal vive dentro de una celda con text-right y, a veces,
+             whitespace-nowrap; sin esto el texto queda a la derecha y no baja de línea en el celular --}}
+        <form
+            method="POST"
+            action="{{ $action }}"
+            class="whitespace-normal break-words p-6 text-left">
+            @csrf
 
-        @if (strtoupper($method) !== 'POST')
-        @method($method)
-        @endif
+            @if (strtoupper($method) !== 'POST')
+            @method($method)
+            @endif
 
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ $titulo }}
-        </h2>
+            <h2 class="text-lg font-medium text-gray-900">
+                {{ $titulo }}
+            </h2>
 
-        <p class="mt-2 text-sm text-gray-600">
-            {{ $mensaje }}
-        </p>
+            <p class="mt-2 text-sm text-gray-600">
+                {{ $mensaje }}
+            </p>
 
-        <div class="mt-6 flex justify-end gap-3">
+            {{-- En el celular los botones van apilados y a todo el ancho; desde 640 px, uno al lado del otro --}}
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
 
-            <x-secondary-button
-                type="button"
-                x-on:click="$dispatch('close')">
-                Cancelar
-            </x-secondary-button>
+                <x-secondary-button
+                    type="button"
+                    class="w-full justify-center sm:w-auto"
+                    x-on:click="$dispatch('close')">
+                    Cancelar
+                </x-secondary-button>
 
-            <x-danger-button>
-                {{ $textoConfirmar }}
-            </x-danger-button>
+                <x-danger-button class="w-full justify-center sm:w-auto">
+                    {{ $textoConfirmar }}
+                </x-danger-button>
 
-        </div>
+            </div>
 
-    </form>
+        </form>
 
-</x-modal>
+    </x-modal>
+</div>
