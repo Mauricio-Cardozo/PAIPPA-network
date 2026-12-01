@@ -86,23 +86,28 @@ Route::middleware(['auth', 'rol:admin', 'sin-cache'])
         // PAI-140: contadores y accesos a los ABM
         Route::get('/', [InicioController::class, 'index'])->name('inicio');
 
+        // ->register() crea las rutas del recurso en el momento. Sin esto, Laravel
+        // las crea cuando se destruye el objeto pendiente, y en el hosting eso
+        // llegaba tarde: «Route [admin.feriantes.index] not defined».
+
         //  ABM de categorías y productos (sin la página show)
-        Route::resource('categorias', CategoriaController::class)->except('show');
-        Route::resource('productos', ProductoController::class)->except('show');
+        Route::resource('categorias', CategoriaController::class)->except('show')->register();
+        Route::resource('productos', ProductoController::class)->except('show')->register();
 
         //  ABM de ferias y puntos de retiro (sin la página show)
-        Route::resource('ferias', FeriaController::class)->except('show');
+        Route::resource('ferias', FeriaController::class)->except('show')->register();
         Route::resource('puntos-retiro', PuntoRetiroController::class)
             ->except('show')
-            ->parameters(['puntos-retiro' => 'puntoRetiro']);
+            ->parameters(['puntos-retiro' => 'puntoRetiro'])
+            ->register();
 
         //  ABM de feriantes, con validar e invalidar como acciones aparte
-        Route::resource('feriantes', FerianteController::class)->except('show');
+        Route::resource('feriantes', FerianteController::class)->except('show')->register();
         Route::patch('feriantes/{feriante}/validar', [FerianteController::class, 'validar'])->name('feriantes.validar');
         Route::patch('feriantes/{feriante}/invalidar', [FerianteController::class, 'invalidar'])->name('feriantes.invalidar');
 
         // carga de ofertas y actualización rápida de cantidad y vigencia
-        Route::resource('ofertas', OfertaController::class)->except('show');
+        Route::resource('ofertas', OfertaController::class)->except('show')->register();
         Route::patch('ofertas/{oferta}/stock', [OfertaController::class, 'stock'])->name('ofertas.stock');
         Route::patch('ofertas/{oferta}/cerrar', [OfertaController::class, 'cerrar'])->name('ofertas.cerrar');
 
