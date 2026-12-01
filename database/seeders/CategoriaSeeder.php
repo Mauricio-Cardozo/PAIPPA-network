@@ -71,7 +71,7 @@ class CategoriaSeeder extends Seeder
                 $producto = Producto::where('nombre', $nombre)->first();
 
                 if (! $producto) {
-                    $producto = new Producto();
+                    $producto = new Producto;
                     $producto->nombre = $nombre;
                 }
 

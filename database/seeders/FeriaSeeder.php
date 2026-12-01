@@ -102,7 +102,7 @@ class FeriaSeeder extends Seeder
             );
 
             $puntos = collect($datos['puntos'])
-                ->map(fn($p) => PuntoRetiro::create([
+                ->map(fn ($p) => PuntoRetiro::create([
                     'feria_id' => $feria->id,
                     'nombre' => $p[0],
                     'direccion' => $p[1],
@@ -129,9 +129,8 @@ class FeriaSeeder extends Seeder
 
                 $feriante = Feriante::factory()->create([
                     'feria_id' => $feria->id,
-                    'nombre' => 'Feriante de ejemplo ' . $numero,
-                    'telefono_whatsapp' =>
-                    '549370000' . str_pad(
+                    'nombre' => 'Feriante de ejemplo '.$numero,
+                    'telefono_whatsapp' => '549370000'.str_pad(
                         (string) $numero,
                         4,
                         '0',
@@ -179,8 +178,7 @@ class FeriaSeeder extends Seeder
                             ]),
 
                             // Nunca 0, para que la oferta se publique.
-                            'cantidad_disponible' =>
-                            fake()->numberBetween(5, 30),
+                            'cantidad_disponible' => fake()->numberBetween(5, 30),
 
                             'disponible_desde' => today(),
 

@@ -17,7 +17,6 @@ use App\Http\Controllers\ProfileController;
 use App\Models\Oferta;
 use Illuminate\Support\Facades\Route;
 
-
 /*
 |--------------------------------------------------------------------------
 | 1. Rutas públicas
