@@ -115,22 +115,52 @@
             class="mx-auto max-w-7xl
                    px-4 py-6 sm:px-6 lg:px-8">
 
-            {{-- Título --}}
-            <div class="mb-5">
+            {{-- Título y acceso al mapa --}}
+            <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-                <h1 class="text-2xl font-bold text-[#1F4D22]">
-                    Catálogo
-                </h1>
+                <div>
+                    <h1 class="text-2xl font-bold text-[#1F4D22]">
+                        Catálogo
+                    </h1>
 
-                <p class="mt-1 text-sm text-[#6B7A6C]">
-                    Ofertas disponibles de feriantes del PAIPPA.
-                </p>
+                    <p class="mt-1 text-sm text-[#6B7A6C]">
+                        Ofertas disponibles de feriantes del PAIPPA.
+                    </p>
+                </div>
+
+                <a
+                    href="{{ route('mapa') }}"
+                    class="inline-flex items-center justify-center gap-2
+               rounded-xl border border-paippa-green
+               px-4 py-2 text-sm font-semibold
+               text-paippa-green
+               transition hover:bg-paippa-green hover:text-white">
+                    <svg
+                        class="h-5 w-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true">
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 21s6-5.686 6-11a6 6 0 1 0-12 0c0 5.314 6 11 6 11Z" />
+                        <circle
+                            cx="12"
+                            cy="10"
+                            r="2"
+                            stroke-width="2" />
+                    </svg>
+
+                    Ver puntos de retiro
+                </a>
 
             </div>
 
 
             @php
-      
+
             $categoriasFiltro = $categorias
             ?? $ofertas->getCollection()
             ->pluck('producto.categoria')

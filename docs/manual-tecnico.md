@@ -114,7 +114,7 @@ La referencia es `.env.example`. El archivo `.env` no se sube al repositorio.
 3. Apuntar el dominio a la carpeta **`public/`**. El resto del proyecto, incluido `.env`, no debe quedar accesible por web.
 4. `composer install --no-dev --optimize-autoloader`.
 5. Crear el `.env` en el servidor según la sección 5 y ejecutar `php artisan key:generate`.
-6. Dar permiso de escritura a `storage/` y `bootstrap/cache/`.
+6. Dar permiso de escritura a `storage/` y `bootstrap/cache/`, y ejecutar `php artisan storage:link` para que se vean las imágenes de los productos (se guardan en `storage/app/public/productos`; en la base queda solo la ruta).
 7. `php artisan migrate --force`.
 8. Cargar los datos iniciales:
 

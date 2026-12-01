@@ -21,22 +21,65 @@ class CategoriaSeeder extends Seeder
     public function run(): void
     {
         $catalogo = [
-            'Verduras de hoja' => [['Lechuga', 'atado'], ['Acelga', 'atado'], ['Cebolla de verdeo', 'atado']],
-            'Hortalizas' => [['Mandioca', 'kilo'], ['Batata', 'kilo'], ['Zapallito de tronco', 'kilo'], ['Tomate', 'caja']],
-            'Frutas' => [['Banana', 'caja'], ['Mandarina', 'bolsa']],
-            'Huevos' => [['Huevos de campo', 'docena']],
-            'Elaborados' => [['Dulce de leche casero', 'frasco'], ['Queso criollo', 'kilo']],
-            'Carnes y granja' => [['Pollo casero', 'unidad'], ['Carne de cerdo', 'kilo']],
+            'Verduras de hoja' => [
+                ['Lechuga', 'atado', 'productos/lechuga.webp'],
+                ['Acelga', 'atado', 'productos/acelga.webp'],
+                ['Cebolla de verdeo', 'atado', 'productos/cebolla-verdeo.webp'],
+                ['Rúcula', 'atado', 'productos/rucula.webp'],
+            ],
+
+            'Hortalizas' => [
+                ['Mandioca', 'kilo', 'productos/mandioca.webp'],
+                ['Batata', 'kilo', 'productos/batata.webp'],
+                ['Zapallo', 'kilo', 'productos/zapallo.webp'],
+                ['Zapallito de tronco', 'kilo', 'productos/zapallito-tronco.webp'],
+                ['Tomate', 'caja', 'productos/tomate.webp'],
+                ['Pepino', 'kilo', 'productos/pepino.webp'],
+                ['Zanahoria', 'kilo', 'productos/zanahoria.webp'],
+                ['Morrón', 'kilo', 'productos/morron.webp'],
+                ['Choclo', 'unidad', 'productos/choclo.webp'],
+            ],
+
+            'Frutas' => [
+                ['Banana', 'caja', 'productos/banana.webp'],
+                ['Mandarina', 'bolsa', 'productos/mandarina.webp'],
+                ['Sandía', 'unidad', 'productos/sandia.webp'],
+                ['Melón', 'unidad', 'productos/melon.webp'],
+                ['Limón', 'kilo', 'productos/limon.webp'],
+                ['Pomelo', 'kilo', 'productos/pomelo.webp'],
+            ],
+
+            'Huevos' => [
+                ['Huevos de campo', 'docena', 'productos/huevos-campo.webp'],
+            ],
+
+            'Elaborados' => [
+                ['Dulce de leche casero', 'frasco', 'productos/dulce-leche.webp'],
+                ['Queso criollo', 'kilo', 'productos/queso-criollo.webp'],
+            ],
+
+            'Carnes y granja' => [
+                ['Pollo casero', 'unidad', 'productos/pollo-casero.webp'],
+                ['Carne de cerdo', 'kilo', 'productos/carne-cerdo.webp'],
+            ],
         ];
 
         foreach ($catalogo as $nombreCategoria => $productos) {
             $categoria = Categoria::firstOrCreate(['nombre' => $nombreCategoria]);
 
-            foreach ($productos as [$nombre, $unidad]) {
-                Producto::firstOrCreate(
-                    ['categoria_id' => $categoria->id, 'nombre' => $nombre],
-                    ['unidad' => $unidad],
-                );
+            foreach ($productos as [$nombre, $unidad, $imagen]) {
+                $producto = Producto::where('nombre', $nombre)->first();
+
+                if (! $producto) {
+                    $producto = new Producto;
+                    $producto->nombre = $nombre;
+                }
+
+                $producto->categoria_id = $categoria->id;
+                $producto->unidad = $unidad;
+                $producto->imagen = $imagen;
+
+                $producto->save();
             }
         }
     }
