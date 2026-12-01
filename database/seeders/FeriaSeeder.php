@@ -10,80 +10,54 @@ use App\Models\Producto;
 use App\Models\PuntoRetiro;
 use Illuminate\Database\Seeder;
 
+/**
+ * Ferias del relevamiento con el PAIPPA (Relevamiento_Grupo14, PAIPPA 2 y 3;
+ * ERS RE-04): tres ferias fijas los viernes y una itinerante de ejemplo.
+ *
+ * Datos a confirmar con el PAIPPA:
+ * - El horario: el relevamiento solo informa el día (viernes). Queda vacío y el
+ *   admin lo completa desde el panel.
+ * - Las coordenadas son APROXIMADAS, para que el mapa muestre los puntos.
+ * - La feria itinerante es de ejemplo: el relevamiento dice que hay ferias
+ *   itinerantes en distintos barrios, pero no cuáles.
+ *
+ * Los feriantes y las ofertas son de ejemplo, con nombres y teléfonos ficticios.
+ */
 class FeriaSeeder extends Seeder
 {
     public function run(): void
     {
         $ferias = [
             [
-                'nombre' => 'Feria Centro',
+                'nombre' => 'Feria del B° La Paz',
                 'tipo' => TipoFeria::Fija,
-                'direccion' => 'Centro',
-                'barrio' => 'Centro',
-                'dias' => 'Viernes',
+                'direccion' => 'B° La Paz', 'barrio' => 'La Paz', 'dias' => 'Viernes',
                 'puntos' => [
-                    [
-                        'Galpón Centro',
-                        'Belgrano 450',
-                        'Viernes (horario a confirmar)',
-                        -26.1834,
-                        -58.1730,
-                    ],
-                    [
-                        'Plaza San Martín',
-                        'Av. 25 de Mayo y Moreno',
-                        'Viernes (horario a confirmar)',
-                        -26.1857,
-                        -58.1756,
-                    ],
+                    ['Feria del B° La Paz', 'B° La Paz', 'Viernes (horario a confirmar)', -26.1985, -58.2085],
                 ],
             ],
-
             [
-                'nombre' => 'Feria Barrio San Miguel',
+                'nombre' => 'Feria del playón del PAIPPA',
                 'tipo' => TipoFeria::Fija,
-                'direccion' => 'B° San Miguel',
-                'barrio' => 'San Miguel',
-                'dias' => 'Viernes',
+                'direccion' => 'Padre Grotti 1040', 'barrio' => 'Centro', 'dias' => 'Viernes',
                 'puntos' => [
-                    [
-                        'Playón San Miguel',
-                        'Av. Kirchner 2800',
-                        'Viernes (horario a confirmar)',
-                        -26.1950,
-                        -58.1960,
-                    ],
-                    [
-                        'Salón vecinal San Miguel',
-                        'Calle 10 y 23',
-                        'Viernes (horario a confirmar)',
-                        -26.1985,
-                        -58.2010,
-                    ],
+                    ['Playón del PAIPPA', 'Padre Grotti 1040', 'Viernes (horario a confirmar)', -26.1932, -58.1882],
                 ],
             ],
-
             [
-                'nombre' => 'Feria Barrio Guadalupe',
+                'nombre' => 'Feria del B° La Nueva Formosa',
                 'tipo' => TipoFeria::Fija,
-                'direccion' => 'B° Guadalupe',
-                'barrio' => 'Guadalupe',
-                'dias' => 'Viernes',
+                'direccion' => 'Centro Comunitario del B° La Nueva Formosa', 'barrio' => 'La Nueva Formosa', 'dias' => 'Viernes',
                 'puntos' => [
-                    [
-                        'Plaza Guadalupe',
-                        'Av. Italia 1500',
-                        'Viernes (horario a confirmar)',
-                        -26.1700,
-                        -58.1880,
-                    ],
-                    [
-                        'Polideportivo Guadalupe',
-                        'Av. Gutnisky 3100',
-                        'Viernes (horario a confirmar)',
-                        -26.1660,
-                        -58.1950,
-                    ],
+                    ['Centro Comunitario La Nueva Formosa', 'Centro Comunitario del B° La Nueva Formosa', 'Viernes (horario a confirmar)', -26.2058, -58.2271],
+                ],
+            ],
+            [
+                'nombre' => 'Feria itinerante (ejemplo)',
+                'tipo' => TipoFeria::Itinerante,
+                'direccion' => 'Plaza del B° Guadalupe', 'barrio' => 'Guadalupe', 'fecha' => today()->next('Wednesday')->toDateString(),
+                'puntos' => [
+                    ['Plaza del B° Guadalupe', 'Plaza del B° Guadalupe', 'Fecha y horario a confirmar', -26.1700, -58.1880],
                 ],
             ],
         ];
@@ -112,16 +86,13 @@ class FeriaSeeder extends Seeder
                 ]))
                 ->values();
 
-            /*
-             * 10 feriantes de ejemplo:
-             * Centro: 4
-             * San Miguel: 3
-             * Guadalupe: 3
-             */
+            // 10 feriantes en las ferias fijas (4 + 3 + 3); los dos últimos sin
+            // validar. La itinerante queda sin feriantes: cada feriante tiene una
+            // sola feria (feriantes.feria_id).
             $cantidad = match ($i) {
                 0 => 4,
-                1 => 3,
-                2 => 3,
+                1, 2 => 3,
+                default => 0,
             };
 
             for ($n = 1; $n <= $cantidad; $n++) {
@@ -153,10 +124,7 @@ class FeriaSeeder extends Seeder
                         $producto =
                             $productos[$productoIndice % $productos->count()];
 
-                        /*
-                         * Alternamos los dos puntos de retiro de cada feria,
-                         * para que ambos tengan ofertas.
-                         */
+                        // Si la feria tiene varios puntos de retiro, se alternan.
                         $punto =
                             $puntos[($n + $j - 1) % $puntos->count()];
 
