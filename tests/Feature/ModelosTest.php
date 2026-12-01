@@ -68,12 +68,33 @@ class ModelosTest extends TestCase
         $this->seed(CategoriaSeeder::class);
         $this->seed(FeriaSeeder::class);
 
-        // Tres ferias de ejemplo con dos puntos de retiro cada una.
-        $this->assertSame(3, Feria::count());
-        $this->assertSame(0, Feria::where('tipo', 'itinerante')->count());
-        $this->assertSame(6, PuntoRetiro::count());
+        // Las 3 ferias fijas del relevamiento y una itinerante de ejemplo.
+        $this->assertSame(4, Feria::count());
+        $this->assertSame(1, Feria::where('tipo', 'itinerante')->count());
+        $this->assertSame(4, PuntoRetiro::count());
+        $this->assertEqualsCanonicalizing(
+            ['Feria del B° La Paz', 'Feria del playón del PAIPPA', 'Feria del B° La Nueva Formosa'],
+            Feria::where('tipo', 'fija')->pluck('nombre')->all(),
+        );
         $this->assertSame(10, Feriante::count());
         $this->assertSame(8, Feriante::validados()->count());
         $this->assertSame(32, Oferta::count());
+    }
+
+    #[Test]
+    public function volver_a_cargar_los_productos_no_pisa_los_cambios_del_admin(): void
+    {
+        $this->seed(CategoriaSeeder::class);
+        $tomate = Producto::where('nombre', 'Tomate')->firstOrFail();
+        $tomate->unidad = 'kilo';
+        $tomate->imagen = 'productos/subida-por-el-admin.webp';
+        $tomate->save();
+
+        $this->seed(CategoriaSeeder::class);
+
+        $tomate->refresh();
+        $this->assertSame('kilo', $tomate->unidad->value);
+        $this->assertSame('productos/subida-por-el-admin.webp', $tomate->imagen);
+        $this->assertSame(1, Producto::where('nombre', 'Tomate')->count());
     }
 }

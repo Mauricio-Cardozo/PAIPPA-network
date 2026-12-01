@@ -68,17 +68,16 @@ class CategoriaSeeder extends Seeder
             $categoria = Categoria::firstOrCreate(['nombre' => $nombreCategoria]);
 
             foreach ($productos as [$nombre, $unidad, $imagen]) {
-                $producto = Producto::where('nombre', $nombre)->first();
+                // Si el producto ya existe, no se toca: puede haberlo cambiado el
+                // admin. Solo se le pone la foto de ejemplo si todavía no tiene.
+                $producto = Producto::firstOrNew(['nombre' => $nombre]);
 
-                if (! $producto) {
-                    $producto = new Producto;
-                    $producto->nombre = $nombre;
+                if (! $producto->exists) {
+                    $producto->categoria_id = $categoria->id;
+                    $producto->unidad = $unidad;
                 }
 
-                $producto->categoria_id = $categoria->id;
-                $producto->unidad = $unidad;
-                $producto->imagen = $imagen;
-
+                $producto->imagen ??= $imagen;
                 $producto->save();
             }
         }
