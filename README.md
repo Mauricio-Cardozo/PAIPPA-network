@@ -2,7 +2,7 @@
 
 [![Pruebas](https://github.com/Mauricio-Cardozo/PAIPPA-network/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/Mauricio-Cardozo/PAIPPA-network/actions/workflows/tests.yml)
 
-Plataforma web que conecta a los feriantes del PAIPPA (Instituto Provincial de Acción Integral para el Pequeño Productor Agropecuario) con los compradores y revendedores de Formosa Capital.
+Plataforma web que conecta a los feriantes del PAIPPA (Instituto Provincial de Acción Integral para el Pequeño Productor Agropecuario) con los compradores de Formosa Capital.
 Trabajo Final Integrador · Tecnicatura Universitaria en Programación · UTN FRRe, Sede Formosa · 2026.
 
 **Equipo:** Lucas (coordinación y lógica de negocio) · Apolo (frontend y QA) · Mauricio (arquitectura, base de datos y seguridad)
@@ -19,7 +19,7 @@ Hoy la oferta de cada feriante llega solo a quien va a la feria o sigue sus esta
 - **Mapa** de los puntos de retiro con Leaflet y OpenStreetMap.
 - **Contacto por WhatsApp** con un mensaje prearmado. Si el feriante no autoriza mostrar su número, el contacto va al área de Comercialización del PAIPPA.
 - **Panel del administrador:** ferias (fijas e itinerantes), puntos de retiro, categorías, productos, feriantes (con validación), ofertas (con actualización rápida de cantidad y cierre con cantidad vendida) y usuarios (con bloqueo).
-- **Estadísticas:** productos más consultados, contactos por WhatsApp por feriante, ofertas publicadas y usuarios nuevos, con filtro de fechas.
+- **Estadísticas:** feriantes activos, ofertas publicadas, compradores registrados, contactos por WhatsApp, productos más consultados y lo ofrecido y vendido con su monto estimado, con filtro de fechas.
 
 Reglas principales: solo se publican las ofertas de feriantes validados por el PAIPPA, una oferta vale como máximo 7 días, las bajas son lógicas y los clics de WhatsApp se guardan sin el mensaje y se borran a los 12 meses (Ley 25.326).
 
