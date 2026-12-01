@@ -16,6 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // PAI-98: en producción (Railway) las visitas llegan por un proxy que
+        // atiende el HTTPS y le pasa la petición a Laravel por HTTP. Confiando en
+        // sus cabeceras X-Forwarded-*, Laravel sabe que la visita es https y arma
+        // los enlaces y formularios con https.
+        $middleware->trustProxies(at: '*');
+
         // Alias para usar en las rutas: ->middleware('rol:admin').
         $middleware->alias([
             'rol' => VerificarRol::class,
