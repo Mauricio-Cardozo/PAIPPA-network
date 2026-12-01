@@ -14,6 +14,7 @@ use App\Http\Controllers\ContactoController;
 use App\Http\Controllers\MapaController;
 use App\Http\Controllers\PerfilFerianteController;
 use App\Http\Controllers\ProfileController;
+use App\Models\Oferta;
 use Illuminate\Support\Facades\Route;
 
 /*

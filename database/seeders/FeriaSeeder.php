@@ -10,79 +10,118 @@ use App\Models\Producto;
 use App\Models\PuntoRetiro;
 use Illuminate\Database\Seeder;
 
-/**
- * Ferias del relevamiento con el PAIPPA (Relevamiento_Grupo14, PAIPPA 2 y 3;
- * ERS RE-04): tres ferias fijas los viernes y una itinerante de ejemplo.
- *
- * Datos a confirmar con el PAIPPA:
- * - El horario: el relevamiento solo informa el día (viernes). Queda vacío y el
- *   admin lo completa desde el panel.
- * - Las coordenadas son APROXIMADAS, para que el mapa muestre los puntos.
- * - La feria itinerante es de ejemplo: el relevamiento dice que hay ferias
- *   itinerantes en distintos barrios, pero no cuáles.
- *
- * Los feriantes y las ofertas son de ejemplo, con nombres y teléfonos ficticios.
- */
 class FeriaSeeder extends Seeder
 {
     public function run(): void
     {
         $ferias = [
             [
-                'nombre' => 'Feria del B° La Paz',
+                'nombre' => 'Feria Centro',
                 'tipo' => TipoFeria::Fija,
-                'direccion' => 'B° La Paz', 'barrio' => 'La Paz', 'dias' => 'Viernes',
+                'direccion' => 'Centro',
+                'barrio' => 'Centro',
+                'dias' => 'Viernes',
                 'puntos' => [
-                    ['Feria del B° La Paz', 'B° La Paz', 'Viernes (horario a confirmar)', -26.1985, -58.2085],
+                    [
+                        'Galpón Centro',
+                        'Belgrano 450',
+                        'Viernes (horario a confirmar)',
+                        -26.1834,
+                        -58.1730,
+                    ],
+                    [
+                        'Plaza San Martín',
+                        'Av. 25 de Mayo y Moreno',
+                        'Viernes (horario a confirmar)',
+                        -26.1857,
+                        -58.1756,
+                    ],
                 ],
             ],
+
             [
-                'nombre' => 'Feria del playón del PAIPPA',
+                'nombre' => 'Feria Barrio San Miguel',
                 'tipo' => TipoFeria::Fija,
-                'direccion' => 'Padre Grotti 1040', 'barrio' => 'Centro', 'dias' => 'Viernes',
+                'direccion' => 'B° San Miguel',
+                'barrio' => 'San Miguel',
+                'dias' => 'Viernes',
                 'puntos' => [
-                    ['Playón del PAIPPA', 'Padre Grotti 1040', 'Viernes (horario a confirmar)', -26.1932, -58.1882],
+                    [
+                        'Playón San Miguel',
+                        'Av. Kirchner 2800',
+                        'Viernes (horario a confirmar)',
+                        -26.1950,
+                        -58.1960,
+                    ],
+                    [
+                        'Salón vecinal San Miguel',
+                        'Calle 10 y 23',
+                        'Viernes (horario a confirmar)',
+                        -26.1985,
+                        -58.2010,
+                    ],
                 ],
             ],
+
             [
-                'nombre' => 'Feria del B° La Nueva Formosa',
+                'nombre' => 'Feria Barrio Guadalupe',
                 'tipo' => TipoFeria::Fija,
-                'direccion' => 'Centro Comunitario del B° La Nueva Formosa', 'barrio' => 'La Nueva Formosa', 'dias' => 'Viernes',
+                'direccion' => 'B° Guadalupe',
+                'barrio' => 'Guadalupe',
+                'dias' => 'Viernes',
                 'puntos' => [
-                    ['Centro Comunitario La Nueva Formosa', 'Centro Comunitario del B° La Nueva Formosa', 'Viernes (horario a confirmar)', -26.2058, -58.2271],
-                ],
-            ],
-            [
-                'nombre' => 'Feria itinerante (ejemplo)',
-                'tipo' => TipoFeria::Itinerante,
-                'direccion' => 'Plaza del B° Guadalupe', 'barrio' => 'Guadalupe', 'fecha' => today()->next('Wednesday')->toDateString(),
-                'puntos' => [
-                    ['Plaza del B° Guadalupe', 'Plaza del B° Guadalupe', 'Fecha y horario a confirmar', -26.1700, -58.1880],
+                    [
+                        'Plaza Guadalupe',
+                        'Av. Italia 1500',
+                        'Viernes (horario a confirmar)',
+                        -26.1700,
+                        -58.1880,
+                    ],
+                    [
+                        'Polideportivo Guadalupe',
+                        'Av. Gutnisky 3100',
+                        'Viernes (horario a confirmar)',
+                        -26.1660,
+                        -58.1950,
+                    ],
                 ],
             ],
         ];
 
-        $productos = Producto::all();
+        /*
+         * Orden fijo: así no elegimos productos al azar y garantizamos
+         * que todos terminen teniendo al menos una oferta publicada.
+         */
+        $productos = Producto::orderBy('id')->get();
+
+        $productoIndice = 0;
 
         foreach ($ferias as $i => $datos) {
-            $feria = Feria::create(collect($datos)->except('puntos')->all());
+            $feria = Feria::create(
+                collect($datos)->except('puntos')->all()
+            );
 
-            $puntos = collect($datos['puntos'])->map(fn ($p) => PuntoRetiro::create([
-                'feria_id' => $feria->id,
-                'nombre' => $p[0],
-                'direccion' => $p[1],
-                'horario' => $p[2],
-                'latitud' => $p[3],
-                'longitud' => $p[4],
-            ]));
+            $puntos = collect($datos['puntos'])
+                ->map(fn ($p) => PuntoRetiro::create([
+                    'feria_id' => $feria->id,
+                    'nombre' => $p[0],
+                    'direccion' => $p[1],
+                    'horario' => $p[2],
+                    'latitud' => $p[3],
+                    'longitud' => $p[4],
+                ]))
+                ->values();
 
-            // 10 feriantes en las ferias fijas (4 + 3 + 3); los dos últimos sin
-            // validar. La itinerante queda sin feriantes: cada feriante tiene una
-            // sola feria (feriantes.feria_id).
+            /*
+             * 10 feriantes de ejemplo:
+             * Centro: 4
+             * San Miguel: 3
+             * Guadalupe: 3
+             */
             $cantidad = match ($i) {
                 0 => 4,
-                1, 2 => 3,
-                default => 0,
+                1 => 3,
+                2 => 3,
             };
 
             for ($n = 1; $n <= $cantidad; $n++) {
@@ -91,23 +130,65 @@ class FeriaSeeder extends Seeder
                 $feriante = Feriante::factory()->create([
                     'feria_id' => $feria->id,
                     'nombre' => 'Feriante de ejemplo '.$numero,
-                    'telefono_whatsapp' => '549370000'.str_pad((string) $numero, 4, '0', STR_PAD_LEFT),
+                    'telefono_whatsapp' => '549370000'.str_pad(
+                        (string) $numero,
+                        4,
+                        '0',
+                        STR_PAD_LEFT
+                    ),
+
+                    // 8 validados y 2 pendientes.
                     'validado_at' => $numero <= 8 ? now() : null,
                 ]);
 
-                // 4 ofertas por feriante = 40 ofertas.
-                foreach ($productos->random(4) as $producto) {
-                    Oferta::create([
-                        'feriante_id' => $feriante->id,
-                        'producto_id' => $producto->id,
-                        'punto_retiro_id' => $puntos->random()->id,
-                        'precio' => fake()->randomElement([800, 1500, 2500, 3500, 5000, 7500, 12000]),
-                        'cantidad_disponible' => fake()->numberBetween(0, 30),
-                        'disponible_desde' => today()->subDays(fake()->numberBetween(0, 3)),
-                        'vigente_hasta' => today()->addDays(fake()->numberBetween(-1, 7)),
-                        'promocion' => fake()->boolean(20),
-                        'entrega_domicilio' => fake()->boolean(30),
-                    ]);
+                /*
+                 * Solo generamos ofertas publicables para feriantes validados.
+                 *
+                 * 8 feriantes × 4 ofertas = 32 ofertas.
+                 * Es suficiente para recorrer todos los productos del
+                 * CategoriaSeeder y que aparezcan en el catálogo.
+                 */
+                if ($feriante->validado_at !== null) {
+                    for ($j = 0; $j < 4; $j++) {
+                        $producto =
+                            $productos[$productoIndice % $productos->count()];
+
+                        /*
+                         * Alternamos los dos puntos de retiro de cada feria,
+                         * para que ambos tengan ofertas.
+                         */
+                        $punto =
+                            $puntos[($n + $j - 1) % $puntos->count()];
+
+                        $productoIndice++;
+
+                        Oferta::create([
+                            'feriante_id' => $feriante->id,
+                            'producto_id' => $producto->id,
+                            'punto_retiro_id' => $punto->id,
+
+                            'precio' => fake()->randomElement([
+                                800,
+                                1500,
+                                2500,
+                                3500,
+                                5000,
+                                7500,
+                                12000,
+                            ]),
+
+                            // Nunca 0, para que la oferta se publique.
+                            'cantidad_disponible' => fake()->numberBetween(5, 30),
+
+                            'disponible_desde' => today(),
+
+                            // Máximo permitido: 7 días.
+                            'vigente_hasta' => today()->addDays(6),
+
+                            'promocion' => false,
+                            'entrega_domicilio' => false,
+                        ]);
+                    }
                 }
             }
         }
