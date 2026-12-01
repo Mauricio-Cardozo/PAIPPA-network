@@ -40,7 +40,15 @@
            border border-gray-200 bg-white p-3 shadow-sm"
 >
 
-    {{-- Imagen provisional --}}
+    {{-- Foto del producto (PAI-153); si no tiene, la inicial --}}
+    @if ($oferta->producto->imagen)
+    <img
+        src="{{ $oferta->producto->urlImagen() }}"
+        alt="{{ $oferta->producto->nombre }}"
+        loading="lazy"
+        class="h-52 w-full rounded-xl bg-green-50 object-cover"
+    >
+    @else
     <div
         class="flex h-52 items-center justify-center
                rounded-xl bg-green-50"
@@ -64,6 +72,7 @@
         </div>
 
     </div>
+    @endif
 
 
     {{-- Producto --}}

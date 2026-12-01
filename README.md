@@ -76,6 +76,7 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/var/www/html" -w /var/www/htm
 ./vendor/bin/sail up -d
 ./vendor/bin/sail artisan key:generate
 ./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail artisan storage:link   # para ver las imágenes de los productos
 ./vendor/bin/sail npm ci
 ./vendor/bin/sail npm run dev
 ```
@@ -117,6 +118,7 @@ Crear la base `paippa` con cotejamiento `utf8mb4_unicode_ci` y después:
 ```bash
 php artisan key:generate
 php artisan migrate --seed
+php artisan storage:link   # para ver las imágenes de los productos
 composer run dev
 ```
 

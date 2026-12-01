@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['categoria_id', 'nombre', 'unidad', 'descripcion'])]
 class Producto extends Model
@@ -25,6 +26,15 @@ class Producto extends Model
         return [
             'unidad' => Unidad::class,
         ];
+    }
+
+    /**
+     * Dirección pública de la foto, o null si el producto no tiene.
+     * «imagen» no es fillable: la asigna el controlador después de guardar el archivo.
+     */
+    public function urlImagen(): ?string
+    {
+        return $this->imagen ? Storage::disk('public')->url($this->imagen) : null;
     }
 
     public function categoria(): BelongsTo
