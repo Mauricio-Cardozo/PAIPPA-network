@@ -2,7 +2,7 @@
 
 Cubre RNF-016: arquitectura, modelo de datos, instalación, configuración y despliegue.
 
-> **Borrador.** La instalación local sale del repositorio. **El despliegue todavía no se probó en un hosting**: hay que verificarlo y corregir este documento al hacerlo.
+> Versión 1.1 (01/12/2026). El despliegue de la sección 6 se probó en Railway, donde está la versión publicada, y antes en un hosting compartido (DonWeb).
 
 ## 1. Arquitectura
 
@@ -39,7 +39,8 @@ Ejemplo, `GET /?categoria=2`: la ruta `catalogo` llama a `CatalogoController@ind
 
 | Middleware | Dónde se aplica | Función |
 |---|---|---|
-| `CabecerasSeguridad` | Todo el grupo `web` | Cabeceras de seguridad |
+| TrustProxies (de Laravel, `trustProxies` en `bootstrap/app.php`) | Global | Lee las cabeceras `X-Forwarded-For`, `X-Forwarded-Port` y `X-Forwarded-Proto` del proxy de Railway para saber que la visita es HTTPS. No confía en `X-Forwarded-Host`: si lo hiciera, un visitante podría cambiar el dominio de los enlaces, incluido el de recuperación de contraseña (PR #65) |
+| `CabecerasSeguridad` | Todo el grupo `web` | Cabeceras de seguridad, HSTS por HTTPS y sin `X-Powered-By` |
 | `UsuarioNoBloqueado` | Todo el grupo `web` | Cierra la sesión de un usuario bloqueado |
 | `VerificarRol` (`rol:admin`) | Panel | Devuelve 403 si el rol no corresponde |
 | `SinCache` (`sin-cache`) | Rutas privadas | Evita ver páginas privadas con el botón Atrás |
@@ -97,15 +98,95 @@ La referencia es `.env.example`. El archivo `.env` no se sube al repositorio.
 | `APP_ENV`, `APP_DEBUG` | Entorno y depuración | `production` y `false` |
 | `APP_KEY` | Cifrado | Se genera una vez con `php artisan key:generate` |
 | `APP_URL` | Dirección del sitio; la usan los enlaces de los correos | La dirección con `https://` |
+| `ASSET_URL` | Dirección de los archivos de `public/` (CSS, JS, imágenes) | La misma que `APP_URL` |
 | `APP_TIMEZONE` | Define qué día es «hoy» | `America/Argentina/Cordoba` |
 | `DB_*` | Conexión a la base | Datos del hosting |
 | `SESSION_LIFETIME` | Minutos de inactividad | `120` |
 | `SESSION_SECURE_COOKIE` | Envía la cookie solo por HTTPS | `true` |
-| `MAIL_*` | Correo | SMTP del hosting |
-| `LOG_LEVEL` | Detalle de los registros | `error` o `warning` |
+| `MAIL_*` | Correo | En Railway, `MAIL_MAILER=log` (sección 6.3); en un hosting compartido, el SMTP del hosting |
+| `LOG_CHANNEL`, `LOG_LEVEL` | Destino y detalle de los registros | `stderr` en Railway; `error` o `warning` |
 | `PAIPPA_WHATSAPP_COMERCIALIZACION` | Contacto cuando el feriante no autoriza su número | Número real del área |
 
-## 6. Despliegue en un hosting compartido
+## 6. Despliegue en Railway (versión publicada)
+
+La versión publicada está en <https://paippa-network-production.up.railway.app>. Railway es una plataforma en la nube que publica la aplicación directamente desde GitHub: compila el proyecto, lo pone en marcha y le da una dirección con HTTPS. Se eligió frente al hosting compartido porque no requiere subir archivos a mano, permite usar la consola de Laravel y la dirección no queda protegida con usuario y contraseña. La prueba gratuita dura 30 días o 5 dólares de consumo, lo que llegue primero; después hace falta el plan Hobby.
+
+### 6.1 Servicios del proyecto
+
+| Servicio | Qué es | Notas |
+|---|---|---|
+| PAIPPA-network | La aplicación Laravel | Se publica desde la rama `develop` del repositorio |
+| MySQL | Base de datos MySQL 8 con un volumen | Sin acceso público: solo la alcanza la aplicación por la red privada (`mysql.railway.internal`) |
+
+### 6.2 Cómo se publica
+
+Railway detecta que es un proyecto Laravel y lo arma con su constructor (Railpack), sin configuración en el repositorio:
+
+1. **Compilación:** instala PHP 8.3 y Node, ejecuta `composer install` y `npm run build`. No hace falta compilar en una PC ni subir `public/build`.
+2. **Arranque:** en cada despliegue ejecuta `php artisan migrate --force`, crea el enlace de storage (`storage:link`) y cachea la configuración, las rutas y las vistas. Después inicia el servidor web (FrankenPHP) en el puerto 8080.
+3. **Dirección pública:** se generó en Settings → Networking → Generate Domain. Railway atiende el HTTPS y le pasa las peticiones a Laravel por HTTP; por eso `bootstrap/app.php` confía en las cabeceras del proxy (`trustProxies`) y Laravel arma los enlaces con `https://` (PAI-98).
+
+### 6.3 Variables
+
+Se cargan en Variables → Raw Editor. Ninguna contraseña se escribe a mano:
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=${{secret(32)}}
+APP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+ASSET_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+APP_TIMEZONE=America/Argentina/Cordoba
+DB_CONNECTION=mysql
+DB_HOST=${{MySQL.MYSQLHOST}}
+DB_PORT=${{MySQL.MYSQLPORT}}
+DB_DATABASE=${{MySQL.MYSQLDATABASE}}
+DB_USERNAME=${{MySQL.MYSQLUSER}}
+DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
+LOG_CHANNEL=stderr
+MAIL_MAILER=log
+PAIPPA_WHATSAPP_COMERCIALIZACION=<número del área de Comercialización>
+```
+
+- `${{secret(32)}}` hace que Railway genere una clave al azar que nadie ve.
+- `${{MySQL.…}}` son referencias a las variables del servicio MySQL: si cambia la contraseña de la base, la aplicación la toma sola.
+- `${{RAILWAY_PUBLIC_DOMAIN}}` es la dirección pública del servicio.
+- Con `MAIL_MAILER=log` los correos (recuperación de contraseña) quedan en los registros y no se envían. Para enviarlos se configura un SMTP (`MAIL_MAILER=smtp` y las variables `MAIL_*`).
+
+Después de cambiar variables, Railway pide confirmar con Deploy.
+
+### 6.4 Datos iniciales y primer administrador
+
+La pestaña Console del servicio abre una terminal dentro del servidor. La versión publicada para la defensa usa los datos de demostración del seeder, con feriantes y ofertas ficticios:
+
+```bash
+php artisan db:seed --force
+```
+
+Se ejecuta una sola vez: los datos quedan en el volumen de MySQL y no se pierden al volver a publicar. Para una puesta en marcha real con el PAIPPA se cargan solo `CategoriaSeeder` y `SistemaSeeder` (sección 6.6) y las ferias se cargan desde el panel.
+
+El primer administrador se crea registrándose en el sitio y asignándole el rol desde la consola (el rol no se puede asignar desde un formulario):
+
+```bash
+php artisan tinker --execute='$u = App\Models\User::where("email", "<correo>")->firstOrFail(); $u->rol = App\Enums\Rol::Admin; $u->save();'
+```
+
+### 6.5 Actualizar una versión
+
+1. Unir los cambios a `develop` con un pull request.
+2. Railway publica solo el último commit de la rama. Si el aviso dice «Auto deploy unavailable», en Deployments abrir el menú ⋮ del último despliegue y elegir Redeploy.
+3. Las migraciones nuevas se ejecutan solas al arrancar.
+4. Revisar los registros en Deployments → View logs.
+
+**Limitaciones:** el sistema de archivos del contenedor se reinicia en cada despliegue, así que una imagen que suba un administrador desde el panel se pierde al volver a publicar (las imágenes de demostración están en el repositorio). Para conservarlas hay que agregar un volumen montado en `storage/app/public`. Tampoco hay un servicio de tareas programadas: el borrado de los clics de más de 12 meses (`model:prune`) se puede ejecutar desde la consola con `php artisan schedule:run` o agregando un servicio con Cron Schedule.
+
+### 6.6 Alternativa: hosting compartido
+
+Antes de Railway se publicó en un hosting compartido (DonWeb, plan Emprendedor), que no tenía SSH: los comandos de Artisan se ejecutaban con un script desde las tareas programadas. Se descartó porque la dirección temporal quedaba protegida con usuario y contraseña del hosting, y usar un dominio propio exigía pagar el plan por un año completo. Los pasos generales para un hosting compartido son:
 
 **Requisitos:** PHP 8.3 o superior con las extensiones que pide Laravel y `pdo_mysql`, MySQL, HTTPS, tareas programadas (cron) y acceso por SSH o un equivalente.
 
@@ -132,7 +213,7 @@ La referencia es `.env.example`. El archivo `.env` no se sube al repositorio.
     * * * * * cd /ruta/al/proyecto && php artisan schedule:run >> /dev/null 2>&1
     ```
 
-### Primer administrador
+#### Primer administrador en el hosting compartido
 
 El seeder crea usuarios de prueba solo en el entorno local. En producción, ejecutar `php artisan tinker` y reemplazar los valores entre `<>`:
 
@@ -148,7 +229,7 @@ El seeder crea usuarios de prueba solo en el entorno local. En producción, ejec
 
 La contraseña se guarda cifrada por el modelo. Tinker puede dejar lo escrito en su historial: conviene cambiar la contraseña desde el perfil después del primer ingreso.
 
-### Actualizar una versión
+#### Actualizar una versión en el hosting compartido
 
 1. Hacer una copia de la base.
 2. `php artisan down`.
@@ -159,7 +240,7 @@ La contraseña se guarda cifrada por el modelo. Tinker puede dejar lo escrito en
 
 ## 7. Copias de seguridad (RNF-014)
 
-Al menos una por semana, con la herramienta del hosting o con un cron que ejecute `mysqldump`. Las credenciales van en un archivo de opciones de MySQL fuera del proyecto y de la carpeta pública, no en el comando. Guardar una copia fuera del servidor y probar que se pueda restaurar.
+En Railway, desde la pestaña Backups del servicio MySQL (según lo que permita el plan) o con `mysqldump` desde la consola. En un hosting compartido, al menos una por semana, con la herramienta del hosting o con un cron que ejecute `mysqldump`. Las credenciales van en un archivo de opciones de MySQL fuera del proyecto y de la carpeta pública, no en el comando. Guardar una copia fuera del servidor y probar que se pueda restaurar.
 
 ## 8. Calidad y mantenimiento
 
