@@ -47,4 +47,14 @@ class ProxyHttpsTest extends TestCase
         $this->get('http://paippa.example.com/login')
             ->assertHeaderMissing('Strict-Transport-Security');
     }
+
+    #[Test]
+    public function el_host_que_manda_un_cliente_no_cambia_los_enlaces(): void
+    {
+        $this->withHeaders(['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'sitio-falso.example'])
+            ->get('http://paippa.example.com/forgot-password')
+            ->assertOk()
+            ->assertSee('https://paippa.example.com/forgot-password', false)
+            ->assertDontSee('sitio-falso.example', false);
+    }
 }
