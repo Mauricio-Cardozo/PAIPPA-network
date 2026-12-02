@@ -97,4 +97,14 @@ class ModelosTest extends TestCase
         $this->assertSame('productos/subida-por-el-admin.webp', $tomate->imagen);
         $this->assertSame(1, Producto::where('nombre', 'Tomate')->count());
     }
+
+    #[Test]
+    public function los_feriantes_de_ejemplo_tienen_nombres_creibles_y_distintos(): void
+    {
+        $this->seed(CategoriaSeeder::class);
+        $this->seed(FeriaSeeder::class);
+
+        $this->assertSame(0, Feriante::where('nombre', 'like', 'Feriante de ejemplo%')->count());
+        $this->assertSame(10, Feriante::distinct()->count('nombre'));
+    }
 }

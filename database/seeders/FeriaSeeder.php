@@ -21,7 +21,7 @@ use Illuminate\Database\Seeder;
  * - La feria itinerante es de ejemplo: el relevamiento dice que hay ferias
  *   itinerantes en distintos barrios, pero no cuáles.
  *
- * Los feriantes y las ofertas son de ejemplo, con nombres y teléfonos ficticios.
+ * Los feriantes y las ofertas son de ejemplo, con nombres inventados y teléfonos ficticios.
  */
 class FeriaSeeder extends Seeder
 {
@@ -70,6 +70,14 @@ class FeriaSeeder extends Seeder
 
         $productoIndice = 0;
 
+        // Nombres inventados de chacras y huertas, para que la demostración no
+        // parezca de prueba. No corresponden a feriantes reales.
+        $nombresFeriantes = [
+            'Chacra La Esperanza', 'Huerta Los Naranjos', 'Granja Don Anselmo', 'Quinta Santa Rita',
+            'Chacra El Paraíso', 'Huerta Los Pinos', 'Chacra Las Palmas', 'Quinta San José',
+            'Granja El Ceibal', 'Huerta Santa Clara',
+        ];
+
         foreach ($ferias as $i => $datos) {
             $feria = Feria::create(
                 collect($datos)->except('puntos')->all()
@@ -100,7 +108,7 @@ class FeriaSeeder extends Seeder
 
                 $feriante = Feriante::factory()->create([
                     'feria_id' => $feria->id,
-                    'nombre' => 'Feriante de ejemplo '.$numero,
+                    'nombre' => $nombresFeriantes[$numero - 1],
                     'telefono_whatsapp' => '549370000'.str_pad(
                         (string) $numero,
                         4,
