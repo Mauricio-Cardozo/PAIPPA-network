@@ -172,10 +172,9 @@
 
             <input
                 id="precio_max"
-                type="number"
+                type="text"
+                inputmode="decimal"
                 name="precio_max"
-                min="0"
-                step="0.01"
                 value="{{ $filtro('precio_max') }}"
                 placeholder="$ Máximo"
                 class="w-full rounded-xl border-[#DDE4D3]

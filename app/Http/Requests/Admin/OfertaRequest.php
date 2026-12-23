@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Feriante;
 use App\Models\PuntoRetiro;
+use App\Support\Numero;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,12 +16,12 @@ class OfertaRequest extends FormRequest
         return true;
     }
 
-    /** Acepta coma decimal («2500,50») y las casillas sin marcar cuentan como «no». */
+    /** Acepta los números como se escriben acá («2.500,50») y las casillas sin marcar cuentan como «no». */
     protected function prepareForValidation(): void
     {
         foreach (['precio', 'cantidad_disponible'] as $campo) {
             if ($this->filled($campo)) {
-                $this->merge([$campo => str_replace(',', '.', trim((string) $this->input($campo)))]);
+                $this->merge([$campo => Numero::normalizar($this->input($campo))]);
             }
         }
 
