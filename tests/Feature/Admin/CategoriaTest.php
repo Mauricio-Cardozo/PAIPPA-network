@@ -26,13 +26,14 @@ class CategoriaTest extends TestCase
         $this->actingAs($admin)->get(route('admin.categorias.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.categorias.create'))->assertOk();
 
-        $this->actingAs($admin)->post(route('admin.categorias.store'), ['nombre' => 'Frutas'])
+        $this->actingAs($admin)->post(route('admin.categorias.store'), ['nombre' => 'Frutas', 'dias_vigencia' => 7])
             ->assertRedirect(route('admin.categorias.index'));
         $categoria = Categoria::where('nombre', 'Frutas')->firstOrFail();
 
         $this->actingAs($admin)->get(route('admin.categorias.edit', $categoria))->assertOk()->assertSee('Frutas');
-        $this->actingAs($admin)->put(route('admin.categorias.update', $categoria), ['nombre' => 'Frutas de estación']);
+        $this->actingAs($admin)->put(route('admin.categorias.update', $categoria), ['nombre' => 'Frutas de estación', 'dias_vigencia' => 10]);
         $this->assertSame('Frutas de estación', $categoria->fresh()->nombre);
+        $this->assertSame(10, $categoria->fresh()->dias_vigencia);
 
         $this->actingAs($admin)->delete(route('admin.categorias.destroy', $categoria));
         $this->assertSoftDeleted($categoria);
@@ -59,7 +60,7 @@ class CategoriaTest extends TestCase
         $baja = Categoria::factory()->create(['nombre' => 'Miel']);
         $baja->delete();
 
-        $this->actingAs($admin)->post(route('admin.categorias.store'), ['nombre' => 'Miel'])
+        $this->actingAs($admin)->post(route('admin.categorias.store'), ['nombre' => 'Miel', 'dias_vigencia' => 15])
             ->assertSessionHasNoErrors();
     }
 

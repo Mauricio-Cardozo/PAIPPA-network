@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\GuardaImagen;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CerrarOfertaRequest;
 use App\Http\Requests\Admin\OfertaRequest;
 use App\Http\Requests\Admin\StockOfertaRequest;
+use App\Models\Categoria;
 use App\Models\Feria;
 use App\Models\Feriante;
 use App\Models\Oferta;
@@ -21,6 +23,8 @@ use Illuminate\View\View;
  */
 class OfertaController extends Controller
 {
+    use GuardaImagen;
+
     public function index(Request $request): View
     {
         $ofertas = Oferta::query()
@@ -40,16 +44,19 @@ class OfertaController extends Controller
 
     public function create(): View
     {
-        // Por defecto, disponible desde hoy y válida por una semana (RN-05).
+        // Por defecto, disponible desde hoy y válida por una semana (RN-05). Al elegir
+        // el producto, el formulario ajusta la fecha a los días de su categoría.
         return view('admin.ofertas.form', $this->datosFormulario(new Oferta([
             'disponible_desde' => today(),
-            'vigente_hasta' => today()->addDays(6),
+            'vigente_hasta' => today()->addDays(Categoria::DIAS_VIGENCIA - 1),
         ])));
     }
 
     public function store(OfertaRequest $request): RedirectResponse
     {
-        Oferta::create($request->validated());
+        $oferta = new Oferta($request->safe()->except(['imagen', 'quitar_imagen']));
+        $this->guardarImagen($request, $oferta, 'ofertas');
+        $oferta->save();
 
         return redirect()->route('admin.ofertas.index')->with('exito', 'Oferta creada.');
     }
@@ -69,7 +76,9 @@ class OfertaController extends Controller
             return $this->ofertaCerrada();
         }
 
-        $oferta->update($request->validated());
+        $oferta->fill($request->safe()->except(['imagen', 'quitar_imagen']));
+        $this->guardarImagen($request, $oferta, 'ofertas');
+        $oferta->save();
 
         return redirect()->route('admin.ofertas.index')->with('exito', 'Oferta actualizada.');
     }
@@ -126,7 +135,7 @@ class OfertaController extends Controller
         return [
             'oferta' => $oferta,
             'feriantes' => Feriante::validados()->with('feria')->orderBy('nombre')->get(),
-            'productos' => Producto::orderBy('nombre')->get(),
+            'productos' => Producto::with('categoria')->orderBy('nombre')->get(),
             'ferias' => Feria::with(['puntosRetiro' => fn ($q) => $q->orderBy('nombre')])->orderBy('nombre')->get(),
         ];
     }

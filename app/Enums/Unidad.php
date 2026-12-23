@@ -16,11 +16,26 @@ enum Unidad: string
     case Docena = 'docena';
     case Unidad = 'unidad';
     case Maple = 'maple';
+    // Para los elaborados y las artesanías.
     case Frasco = 'frasco';
+    case Litro = 'litro';
+    case Paquete = 'paquete';
+    case Pieza = 'pieza';
 
     /** Nombre para mostrar en las pantallas. */
     public function etiqueta(): string
     {
         return ucfirst($this->value);
+    }
+
+    /** La unidad según la cantidad: «1 caja», «3 cajas», «2,5 kg». */
+    public function segunCantidad(float $cantidad): string
+    {
+        return match (true) {
+            $this === self::Kilo => 'kg',
+            $cantidad == 1 => $this->value,
+            $this === self::Unidad => 'unidades',
+            default => $this->value.'s',
+        };
     }
 }

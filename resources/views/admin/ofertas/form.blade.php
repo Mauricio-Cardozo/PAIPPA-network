@@ -14,7 +14,22 @@
                     <a href="{{ route('admin.feriantes.index') }}" class="font-medium text-paippa-green hover:underline">Ir a feriantes</a>
                 </p>
             @else
-                <form method="POST" class="space-y-4 rounded-md bg-white p-6 shadow-sm"
+                {{--
+                    Al elegir el producto o la fecha de inicio, propone la vigencia máxima
+                    de su categoría. El límite lo controla OfertaRequest.
+                    enctype multipart: sin esto el navegador no envía la foto.
+                --}}
+                <form method="POST" enctype="multipart/form-data" class="space-y-4 rounded-md bg-white p-6 shadow-sm"
+                      x-data="{
+                          dias: {{ $oferta->producto?->diasVigencia() ?? \App\Models\Categoria::DIAS_VIGENCIA }},
+                          ajustarVigencia() {
+                              this.dias = Number(this.$refs.producto.selectedOptions[0]?.dataset.dias ?? {{ \App\Models\Categoria::DIAS_VIGENCIA }});
+                              if (! this.$refs.desde.value) return;
+                              const hasta = new Date(this.$refs.desde.value + 'T00:00:00Z');
+                              hasta.setUTCDate(hasta.getUTCDate() + this.dias - 1);
+                              this.$refs.hasta.value = hasta.toISOString().slice(0, 10);
+                          },
+                      }"
                       action="{{ $oferta->exists ? route('admin.ofertas.update', $oferta) : route('admin.ofertas.store') }}">
                     @csrf
                     @if ($oferta->exists)
@@ -36,10 +51,10 @@
 
                     <div>
                         <x-input-label for="producto_id" value="Producto" />
-                        <select id="producto_id" name="producto_id" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        <select id="producto_id" x-ref="producto" @change="ajustarVigencia()" name="producto_id" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                             <option value="">Elegí un producto</option>
                             @foreach ($productos as $producto)
-                                <option value="{{ $producto->id }}" @selected(old('producto_id', $oferta->producto_id) == $producto->id)>
+                                <option value="{{ $producto->id }}" data-dias="{{ $producto->diasVigencia() }}" @selected(old('producto_id', $oferta->producto_id) == $producto->id)>
                                     {{ $producto->nombre }} (por {{ $producto->unidad?->value }})
                                 </option>
                             @endforeach
@@ -80,18 +95,25 @@
                         </div>
                         <div>
                             <x-input-label for="disponible_desde" value="Disponible desde" />
-                            <x-text-input id="disponible_desde" name="disponible_desde" type="date" class="mt-1 block w-full" required
+                            <x-text-input id="disponible_desde" x-ref="desde" @change="ajustarVigencia()" name="disponible_desde" type="date" class="mt-1 block w-full" required
                                           :value="old('disponible_desde', $oferta->disponible_desde?->toDateString())" />
                             <x-input-error :messages="$errors->get('disponible_desde')" class="mt-2" />
                         </div>
                         <div>
                             <x-input-label for="vigente_hasta" value="Vigente hasta" />
-                            <x-text-input id="vigente_hasta" name="vigente_hasta" type="date" class="mt-1 block w-full" required
+                            <x-text-input id="vigente_hasta" x-ref="hasta" name="vigente_hasta" type="date" class="mt-1 block w-full" required
                                           :value="old('vigente_hasta', $oferta->vigente_hasta?->toDateString())" />
                             <x-input-error :messages="$errors->get('vigente_hasta')" class="mt-2" />
                         </div>
                     </div>
-                    <p class="text-xs text-gray-500">La oferta vale como máximo 7 días: después hay que actualizarla.</p>
+                    <p class="text-xs text-gray-500">
+                        La oferta vale como máximo <span x-text="dias">{{ $oferta->producto?->diasVigencia() ?? \App\Models\Categoria::DIAS_VIGENCIA }}</span> días,
+                        según la categoría del producto: después hay que actualizarla.
+                    </p>
+
+                    <x-campo-imagen :url="$oferta->imagen ? $oferta->urlImagen() : null" :alt="$oferta->producto?->nombre ?? ''"
+                                    etiqueta="Foto de esta oferta (opcional)"
+                                    ayuda="Sirve para artesanías y elaborados. Si no hay, se muestra la del producto." />
 
                     <div class="space-y-2">
                         <label class="flex items-center gap-2 text-sm text-gray-700">
