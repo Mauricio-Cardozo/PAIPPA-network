@@ -11,7 +11,8 @@
                     Mostramos lo que se consigue en las ferias del PAIPPA para que más gente de Formosa Capital se acerque a comprar.
                 </p>
             </div>
-            <img src="{{ asset('images/instituto-paippa.jpg') }}" alt="Logo del Instituto PAIPPA" width="141" height="171" class="box-content justify-self-start rounded-2xl bg-white p-5">
+            {{-- Logo oficial, tomado de formosa.gob.ar/paippa: el texto es blanco y necesita fondo oscuro --}}
+            <img src="{{ asset('images/instituto-paippa.png') }}" alt="Logo del Instituto PAIPPA" width="189" height="230" class="box-content justify-self-start rounded-2xl bg-paippa-marino p-6">
         </div>
     </div>
 

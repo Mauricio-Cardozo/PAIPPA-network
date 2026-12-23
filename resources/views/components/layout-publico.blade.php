@@ -82,9 +82,10 @@
             <x-surcos class="h-14 sm:h-20" />
             <div class="bg-paippa-marino text-white">
                 <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 text-sm sm:px-6 md:flex-row md:items-center md:justify-between">
-                    <div class="flex items-center gap-4">
-                        <img src="{{ asset('images/instituto-paippa.jpg') }}" alt="Instituto PAIPPA" width="56" height="68" class="rounded-md bg-white p-1">
-                        <p class="max-w-md text-white/85">
+                    <div>
+                        {{-- Escudo y firma oficiales, tomados de formosa.gob.ar --}}
+                        <img src="{{ asset('images/gobierno-formosa.png') }}" alt="Gobierno de Formosa" width="140" height="42">
+                        <p class="mt-4 max-w-md text-white/85">
                             Ferias del Instituto Provincial de Acción Integral para el Pequeño Productor Agropecuario.
                             <span class="mt-1 block font-semibold text-white">Provincia de Formosa, Argentina</span>
                         </p>
