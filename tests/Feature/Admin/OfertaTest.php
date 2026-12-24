@@ -55,6 +55,18 @@ class OfertaTest extends TestCase
     }
 
     #[Test]
+    public function un_precio_con_punto_de_miles_no_se_guarda_como_centavos(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('admin.ofertas.store'), $this->datos(['precio' => '2.500', 'cantidad_disponible' => '1.200,5']))
+            ->assertSessionHasNoErrors();
+
+        $oferta = Oferta::firstOrFail();
+        $this->assertSame('2500.00', $oferta->precio);
+        $this->assertSame('1200.50', $oferta->cantidad_disponible);
+    }
+
+    #[Test]
     public function no_se_cargan_ofertas_de_un_feriante_sin_validar(): void
     {
         $datos = $this->datos();
