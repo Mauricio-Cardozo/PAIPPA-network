@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['feriante_id', 'producto_id', 'punto_retiro_id', 'precio', 'cantidad_disponible', 'disponible_desde', 'vigente_hasta', 'promocion', 'entrega_domicilio', 'cantidad_vendida', 'cerrada_at'])]
 class Oferta extends Model
@@ -77,6 +78,17 @@ class Oferta extends Model
         $tope = $this->producto?->precioTopeVigente;
 
         return $tope !== null && (float) $this->precio > (float) $tope->precio_tope;
+    }
+
+    /**
+     * La foto de la oferta o, si no tiene, la del producto. Null si no hay ninguna.
+     * «imagen» no es fillable: la asigna el controlador después de guardar el archivo.
+     */
+    public function urlImagen(): ?string
+    {
+        return $this->imagen
+            ? Storage::disk('public')->url($this->imagen)
+            : $this->producto?->urlImagen();
     }
 
     public function feriante(): BelongsTo

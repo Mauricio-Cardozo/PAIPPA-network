@@ -1,216 +1,77 @@
 @props([
-'categorias' => collect(),
-'ferias' => collect(),
+    'categorias' => collect(),
+    'ferias' => collect(),
 ])
 
 @php
     // PAI-64: si alguien manda un arreglo en la URL (?categoria[]=1), se toma como vacío
     // en lugar de romper la vista con un error 500.
     $filtro = fn (string $campo): string => is_string(request($campo)) ? request($campo) : '';
+
+    // Los rubros son enlaces: conservan los demás filtros y vuelven a la primera página.
+    $enlaceRubro = fn (?int $id): string => route('catalogo', array_filter([
+        'q' => $filtro('q'),
+        'feria' => $filtro('feria'),
+        'precio_max' => $filtro('precio_max'),
+        'categoria' => $id,
+    ])).'#ofertas';
+
+    $campo = 'w-full rounded-lg border-paippa-linea bg-white py-2.5 text-base text-paippa-tinta placeholder:text-paippa-gris focus:border-paippa-azul focus:ring-paippa-azul sm:text-sm';
 @endphp
 
-<form
-    method="GET"
-    action="{{ route('catalogo') }}"
-    class="mb-6"
-    x-data="{ abierto: false }">
+{{-- Rubros: en el celular se deslizan de costado --}}
+<nav aria-label="Rubros" class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <ul class="flex w-max gap-2 pb-2 sm:w-auto sm:flex-wrap">
+        @foreach ([null, ...$categorias] as $categoria)
+            @php($elegida = $filtro('categoria') === (string) $categoria?->id)
+            <li>
+                <a href="{{ $enlaceRubro($categoria?->id) }}"
+                   @if ($elegida) aria-current="true" @endif
+                   @class([
+                       'block whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold',
+                       'border-paippa-marino bg-paippa-marino text-white' => $elegida,
+                       'border-paippa-linea bg-white text-paippa-marino hover:border-paippa-azul' => ! $elegida,
+                   ])>{{ $categoria?->nombre ?? 'Todo' }}</a>
+            </li>
+        @endforeach
+    </ul>
+</nav>
 
-    {{-- Buscador --}}
-    <div class="flex gap-2">
+<form method="GET" action="{{ route('catalogo') }}#ofertas" class="mb-6 mt-3"
+      x-data="{ abierto: {{ $filtro('feria') !== '' || $filtro('precio_max') !== '' ? 'true' : 'false' }} }">
 
-        <div class="relative flex-1">
+    @if ($filtro('categoria') !== '')
+        <input type="hidden" name="categoria" value="{{ $filtro('categoria') }}">
+    @endif
 
-            <svg
-                class="pointer-events-none absolute left-4 top-1/2
-                       h-5 w-5 -translate-y-1/2 text-[#6B7A6C]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24">
-                <circle
-                    cx="11"
-                    cy="11"
-                    r="7"
-                    stroke-width="2" />
-
-                <path
-                    d="m20 20-3.5-3.5"
-                    stroke-width="2"
-                    stroke-linecap="round" />
-            </svg>
-
-            <input
-                type="search"
-                name="q"
-                value="{{ $filtro('q') }}"
-                placeholder="Buscar producto..."
-                class="w-full rounded-xl border-[#DDE4D3]
-                       bg-white py-3 pl-12 pr-4
-                       text-sm text-[#1E2A1F]
-                       placeholder:text-[#6B7A6C]
-                       focus:border-paippa-green
-                       focus:ring-paippa-green">
-
+    <div class="flex flex-wrap items-end gap-3">
+        <div class="min-w-0 flex-1 md:min-w-[16rem]">
+            <label for="q" class="mb-1 block text-sm font-medium text-paippa-gris">Buscar producto</label>
+            <input id="q" type="search" name="q" value="{{ $filtro('q') }}" placeholder="Mandioca, miel…" class="{{ $campo }}">
         </div>
 
-
-        {{-- Botón filtros solamente en celular --}}
-        <button
-            type="button"
-            @click="abierto = !abierto"
-            class="flex items-center gap-2 rounded-xl
-                   border border-[#DDE4D3] bg-white
-                   px-4 py-3 text-sm font-semibold
-                   text-[#1F4D22] md:hidden">
+        {{-- Solo en el celular: los otros filtros quedan plegados --}}
+        <button type="button" @click="abierto = ! abierto" :aria-expanded="abierto.toString()" aria-controls="mas-filtros"
+                class="rounded-lg border border-paippa-linea px-4 py-2.5 text-base font-semibold text-paippa-marino md:hidden sm:text-sm">
             Filtros
-
-            <svg
-                class="h-4 w-4 transition"
-                :class="{ 'rotate-180': abierto }"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="m6 9 6 6 6-6" />
-            </svg>
         </button>
 
+        <div id="mas-filtros" class="w-full gap-3 sm:grid-cols-2 md:flex md:w-auto" :class="abierto ? 'grid' : 'hidden'">
+            <div class="md:w-52">
+                <label for="feria" class="mb-1 block text-sm font-medium text-paippa-gris">Feria</label>
+                <select id="feria" name="feria" class="{{ $campo }}">
+                    <option value="">Todas</option>
+                    @foreach ($ferias as $feria)
+                        <option value="{{ $feria->id }}" @selected($filtro('feria') === (string) $feria->id)>{{ $feria->nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="md:w-36">
+                <label for="precio_max" class="mb-1 block text-sm font-medium text-paippa-gris">Precio máximo</label>
+                <input id="precio_max" type="text" inputmode="decimal" name="precio_max" value="{{ $filtro('precio_max') }}" placeholder="$ 2.500" class="{{ $campo }}">
+            </div>
+        </div>
+
+        <button type="submit" class="w-full rounded-lg bg-paippa-marino px-5 py-2.5 text-base font-semibold text-white hover:opacity-90 sm:w-auto sm:text-sm">Buscar</button>
     </div>
-
-
-    {{-- Filtros --}}
-    <div
-        class="mt-3 gap-3 md:grid md:grid-cols-4"
-        :class="abierto ? 'grid grid-cols-1 sm:grid-cols-2' : 'hidden'">
-
-        {{-- Categoría --}}
-        <div>
-
-            <label
-                for="categoria"
-                class="mb-1 block text-xs font-medium text-[#6B7A6C]">
-                Categoría
-            </label>
-
-            <select
-                id="categoria"
-                name="categoria"
-                class="w-full rounded-xl border-[#DDE4D3]
-                       bg-white px-3 py-2.5
-                       text-sm text-[#1F4D22]
-                       focus:border-paippa-green
-                       focus:ring-paippa-green">
-
-                <option value="">
-                    Todas
-                </option>
-
-                @foreach ($categorias as $categoria)
-
-                <option
-                    value="{{ $categoria->id }}"
-                    @selected($filtro('categoria') === (string) $categoria->id)
-                    >
-                    {{ $categoria->nombre }}
-                </option>
-
-                @endforeach
-
-            </select>
-
-        </div>
-
-
-        {{-- Feria --}}
-        <div>
-
-            <label
-                for="feria"
-                class="mb-1 block text-xs font-medium text-[#6B7A6C]">
-                Feria
-            </label>
-
-            <select
-                id="feria"
-                name="feria"
-                class="w-full rounded-xl border-[#DDE4D3]
-                       bg-white px-3 py-2.5
-                       text-sm text-[#1F4D22]
-                       focus:border-paippa-green
-                       focus:ring-paippa-green">
-
-                <option value="">
-                    Todas
-                </option>
-
-                @foreach ($ferias as $feria)
-
-                <option
-                    value="{{ $feria->id }}"
-                    @selected($filtro('feria') === (string) $feria->id)
-                    >
-                    {{ $feria->nombre }}
-                </option>
-
-                @endforeach
-
-            </select>
-
-        </div>
-
-
-        {{-- Precio máximo --}}
-        <div>
-
-            <label
-                for="precio_max"
-                class="mb-1 block text-xs font-medium text-[#6B7A6C]">
-                Precio máximo
-            </label>
-
-            <input
-                id="precio_max"
-                type="number"
-                name="precio_max"
-                min="0"
-                step="0.01"
-                value="{{ $filtro('precio_max') }}"
-                placeholder="$ Máximo"
-                class="w-full rounded-xl border-[#DDE4D3]
-                       bg-white px-3 py-2.5
-                       text-sm text-[#1F4D22]
-                       placeholder:text-[#6B7A6C]
-                       focus:border-paippa-green
-                       focus:ring-paippa-green">
-
-        </div>
-
-
-        {{-- Acciones --}}
-        <div class="flex items-end gap-2">
-
-            <button
-                type="submit"
-                class="flex-1 rounded-xl
-                       bg-paippa-green px-4 py-2.5
-                       text-sm font-semibold text-white
-                       transition hover:opacity-90">
-                Aplicar
-            </button>
-
-            <a
-                href="{{ route('catalogo') }}"
-                class="rounded-xl border border-paippa-green
-                       bg-white px-4 py-2.5
-                       text-center text-sm font-semibold
-                       text-paippa-green">
-                Limpiar
-            </a>
-
-        </div>
-
-    </div>
-
 </form>

@@ -19,7 +19,7 @@
 <body class="font-sans text-gray-900 antialiased">
 
     <!-- Fondo de la página -->
-    <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-green-50">
+    <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-paippa-cielo">
 
         <!-- Logo -->
         <div>
@@ -29,7 +29,7 @@
         </div>
 
         <!-- Contenedor del formulario -->
-        <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md border-t-4 border-paippa-green overflow-hidden sm:rounded-lg">
+        <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white border border-paippa-linea overflow-hidden sm:rounded-2xl">
 
             {{ $slot }}
 

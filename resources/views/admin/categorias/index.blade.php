@@ -35,6 +35,7 @@
                         <tr>
                             <th class="px-4 py-3">Nombre</th>
                             <th class="px-4 py-3">Productos</th>
+                            <th class="px-4 py-3">Vigencia</th>
                             <th class="px-4 py-3"></th>
                         </tr>
                     </thead>
@@ -43,6 +44,7 @@
                         <tr>
                             <td class="px-4 py-3 font-medium">{{ $categoria->nombre }}</td>
                             <td class="px-4 py-3">{{ $categoria->productos_count }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ $categoria->dias_vigencia }} días</td>
                             <td class="space-x-3 px-4 py-3 text-right">
                                 <a href="{{ route('admin.categorias.edit', $categoria) }}" class="font-medium text-paippa-green hover:underline">Editar</a>
                                 <button

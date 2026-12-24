@@ -68,7 +68,8 @@ class CatalogoTest extends TestCase
         $this->get(route('catalogo'))
             ->assertOk()
             ->assertDontSee('Huevos de campo')
-            ->assertSee('No encontramos ofertas');
+            // Sin filtros no se habla de buscar: se invita a ir a la feria.
+            ->assertSee('Todavía no hay ofertas cargadas esta semana');
     }
 
     #[Test]

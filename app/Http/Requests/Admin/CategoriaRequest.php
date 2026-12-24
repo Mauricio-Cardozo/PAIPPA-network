@@ -26,6 +26,15 @@ class CategoriaRequest extends FormRequest
                     ->withoutTrashed()
                     ->ignore($this->route('categoria')),
             ],
+            // RN-05: cuántos días vale una oferta de este rubro sin actualizarse.
+            'dias_vigencia' => ['required', 'integer', 'min:1', 'max:90'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'dias_vigencia' => 'días de vigencia',
         ];
     }
 }

@@ -15,6 +15,7 @@ use Illuminate\Database\Seeder;
  *   nombraron los feriantes (huevos, elaborados, pollo casero y cerdo).
  * - Unidades de venta de la encuesta (feriantes 3): kilo, atado, bolsa,
  *   caja, docena y unidad.
+ * - Artesanías y más elaborados: rubros agregados después, a confirmar con el PAIPPA.
  */
 class CategoriaSeeder extends Seeder
 {
@@ -56,16 +57,35 @@ class CategoriaSeeder extends Seeder
             'Elaborados' => [
                 ['Dulce de leche casero', 'frasco', 'productos/dulce-leche.webp'],
                 ['Queso criollo', 'kilo', 'productos/queso-criollo.webp'],
+                ['Miel', 'frasco', null],
+                ['Mermelada casera', 'frasco', null],
+                ['Escabeche', 'frasco', null],
+                ['Pan casero', 'unidad', null],
             ],
 
             'Carnes y granja' => [
                 ['Pollo casero', 'unidad', 'productos/pollo-casero.webp'],
                 ['Carne de cerdo', 'kilo', 'productos/carne-cerdo.webp'],
             ],
+
+            // Sin foto de ejemplo: cada pieza es distinta y la foto va en la oferta.
+            'Artesanías' => [
+                ['Canasto de palma', 'pieza', null],
+                ['Yica de chaguar', 'pieza', null],
+                ['Mortero de madera', 'pieza', null],
+                ['Mate de madera', 'pieza', null],
+            ],
         ];
 
+        // Días que vale una oferta (RN-05). Los rubros que no están acá quedan en 7.
+        // Son valores propuestos: el admin los cambia desde el panel.
+        $diasVigencia = ['Elaborados' => 15, 'Artesanías' => 30];
+
         foreach ($catalogo as $nombreCategoria => $productos) {
-            $categoria = Categoria::firstOrCreate(['nombre' => $nombreCategoria]);
+            $categoria = Categoria::firstOrCreate(
+                ['nombre' => $nombreCategoria],
+                ['dias_vigencia' => $diasVigencia[$nombreCategoria] ?? Categoria::DIAS_VIGENCIA],
+            );
 
             foreach ($productos as [$nombre, $unidad, $imagen]) {
                 // Si el producto ya existe, no se toca: puede haberlo cambiado el

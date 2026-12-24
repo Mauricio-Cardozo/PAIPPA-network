@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Categoria;
 use App\Models\Feriante;
+use App\Models\Producto;
 use App\Models\PuntoRetiro;
+use App\Support\Numero;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,12 +18,12 @@ class OfertaRequest extends FormRequest
         return true;
     }
 
-    /** Acepta coma decimal («2500,50») y las casillas sin marcar cuentan como «no». */
+    /** Acepta los números como se escriben acá («2.500,50») y las casillas sin marcar cuentan como «no». */
     protected function prepareForValidation(): void
     {
         foreach (['precio', 'cantidad_disponible'] as $campo) {
             if ($this->filled($campo)) {
-                $this->merge([$campo => str_replace(',', '.', trim((string) $this->input($campo)))]);
+                $this->merge([$campo => Numero::normalizar($this->input($campo))]);
             }
         }
 
@@ -51,10 +54,13 @@ class OfertaRequest extends FormRequest
             'precio' => ['required', 'numeric', 'gt:0', 'max:99999999'],
             'cantidad_disponible' => ['required', 'numeric', 'min:0', 'max:99999999'],
             'disponible_desde' => ['required', 'date'],
-            // RN-05: la oferta vale como máximo 7 días; después hay que actualizarla.
-            'vigente_hasta' => ['required', 'date', 'after_or_equal:disponible_desde', $this->hastaSieteDias()],
+            // RN-05: la oferta vale los días de su categoría; después hay que actualizarla.
+            'vigente_hasta' => ['required', 'date', 'after_or_equal:disponible_desde', $this->dentroDeLaVigencia()],
             'promocion' => ['boolean'],
             'entrega_domicilio' => ['boolean'],
+            // «image» revisa el contenido del archivo, no solo la extensión. Hasta 2 MB.
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'quitar_imagen' => ['nullable', 'boolean'],
         ];
     }
 
@@ -62,18 +68,22 @@ class OfertaRequest extends FormRequest
     {
         return [
             'feriante_id.exists' => 'El feriante tiene que estar validado para cargarle ofertas.',
+            'imagen.mimes' => 'La imagen tiene que ser JPG, PNG o WebP.',
+            'imagen.max' => 'La imagen no puede pesar más de 2 MB.',
         ];
     }
 
-    /** Regla «como máximo 7 días después de disponible_desde» (RN-05). */
-    private function hastaSieteDias(): Closure
+    /** Regla «no más días que los de la categoría del producto» (RN-05), contando el primero. */
+    private function dentroDeLaVigencia(): Closure
     {
         return function (string $atributo, mixed $valor, Closure $fallar) {
             $desde = strtotime((string) $this->input('disponible_desde'));
             $hasta = strtotime((string) $valor);
 
-            if ($desde && $hasta && $hasta > strtotime('+6 days', $desde)) {
-                $fallar('La oferta puede estar vigente como máximo 7 días: después hay que actualizarla.');
+            $dias = Producto::find($this->input('producto_id'))?->diasVigencia() ?? Categoria::DIAS_VIGENCIA;
+
+            if ($desde && $hasta && $hasta > strtotime('+'.($dias - 1).' days', $desde)) {
+                $fallar("La oferta puede estar vigente como máximo {$dias} días: después hay que actualizarla.");
             }
         };
     }
