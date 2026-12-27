@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\Numero;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** PAI-150 (RN-17): al cerrar una oferta se puede anotar cuánto se vendió. */
@@ -16,7 +17,7 @@ class CerrarOfertaRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->filled('cantidad_vendida')) {
-            $this->merge(['cantidad_vendida' => str_replace(',', '.', trim((string) $this->input('cantidad_vendida')))]);
+            $this->merge(['cantidad_vendida' => Numero::normalizar($this->input('cantidad_vendida'))]);
         }
     }
 

@@ -17,6 +17,8 @@ return [
     // RN-06: a dónde va el contacto si el feriante no autoriza mostrar su número.
     'paippa' => [
         'whatsapp_comercializacion' => env('PAIPPA_WHATSAPP_COMERCIALIZACION'),
+        // Versión de demostración: avisa que los datos son de ejemplo y los renueva.
+        'modo_demo' => (bool) env('PAIPPA_MODO_DEMO', false),
     ],
 
     'postmark' => [

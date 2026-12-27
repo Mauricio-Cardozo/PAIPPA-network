@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Numero;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -20,8 +21,8 @@ class CatalogoRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $q = trim((string) $this->query('q', ''));
-        $precio = str_replace(',', '.', trim((string) $this->query('precio_max', '')));
+        $q = $this->texto('q');
+        $precio = Numero::normalizar($this->texto('precio_max'));
 
         $this->merge([
             'q' => $q === '' ? null : mb_substr($q, 0, 100),
@@ -39,6 +40,14 @@ class CatalogoRequest extends FormRequest
             'feria' => ['nullable', 'integer', 'min:1'],
             'precio_max' => ['nullable', 'numeric', 'gt:0'],
         ];
+    }
+
+    /** Devuelve el texto del parámetro; un arreglo (?q[]=x) cuenta como vacío. */
+    private function texto(string $campo): string
+    {
+        $valor = $this->query($campo);
+
+        return is_string($valor) ? trim($valor) : '';
     }
 
     /** Devuelve el número si es un entero positivo; si no, null (se ignora el filtro). */

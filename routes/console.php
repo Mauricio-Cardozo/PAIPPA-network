@@ -10,3 +10,8 @@ Artisan::command('inspire', function () {
 
 // PAI-75: borra todos los días los registros vencidos (clics de WhatsApp de más de 12 meses).
 Schedule::command('model:prune')->daily();
+
+// Versión de demostración: evita que el catálogo quede vacío cuando vencen las ofertas de ejemplo.
+Schedule::command('demo:renovar-ofertas')
+    ->daily()
+    ->when(fn () => config('services.paippa.modo_demo'));

@@ -169,6 +169,14 @@ php artisan db:seed --force
 
 Se ejecuta una sola vez: los datos quedan en el volumen de MySQL y no se pierden al volver a publicar. Para una puesta en marcha real con el PAIPPA se cargan solo `CategoriaSeeder` y `SistemaSeeder` (sección 6.6) y las ferias se cargan desde el panel.
 
+**Versión de demostración:** las ofertas de ejemplo vencen a los pocos días, como las reales, y el catálogo queda vacío. Con la variable `PAIPPA_MODO_DEMO=true` el sitio avisa que los datos son de ejemplo y el comando `demo:renovar-ofertas` renueva las vencidas. El comando corre todos los días con las tareas programadas; sin ellas, se ejecuta a mano desde la consola:
+
+```bash
+php artisan demo:renovar-ofertas
+```
+
+Solo toca las ofertas de los feriantes ficticios. Con datos reales la variable va en `false`.
+
 El primer administrador se crea registrándose en el sitio y asignándole el rol desde la consola (el rol no se puede asignar desde un formulario):
 
 ```bash

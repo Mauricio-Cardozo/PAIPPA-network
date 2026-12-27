@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\Numero;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** PAI-58: actualización rápida de la cantidad disponible y la vigencia. */
@@ -15,7 +16,7 @@ class StockOfertaRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->filled('cantidad_disponible')) {
-            $this->merge(['cantidad_disponible' => str_replace(',', '.', trim((string) $this->input('cantidad_disponible')))]);
+            $this->merge(['cantidad_disponible' => Numero::normalizar($this->input('cantidad_disponible'))]);
         }
     }
 

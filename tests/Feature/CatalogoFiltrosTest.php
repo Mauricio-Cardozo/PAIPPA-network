@@ -80,6 +80,13 @@ class CatalogoFiltrosTest extends TestCase
     }
 
     #[Test]
+    public function el_precio_maximo_acepta_el_punto_de_miles(): void
+    {
+        $this->catalogo(['precio_max' => '1.000'])->assertSee('Lechuga criolla')->assertDontSee('Tomate perita');
+        $this->catalogo(['precio_max' => '2.500'])->assertSee('Lechuga criolla')->assertSee('Tomate perita');
+    }
+
+    #[Test]
     public function los_filtros_se_combinan(): void
     {
         $this->catalogo(['q' => 'tomate', 'feria' => $this->lechuga->puntoRetiro->feria_id])
@@ -94,6 +101,8 @@ class CatalogoFiltrosTest extends TestCase
             'feria negativa' => [['feria' => '-1']],
             'precio con texto' => [['precio_max' => 'mucho']],
             'inyección SQL' => [['q' => "' OR 1=1 --"]],
+            'búsqueda como arreglo' => [['q' => ['x']]],
+            'precio como arreglo' => [['precio_max' => ['x']]],
             'arreglo en lugar de texto' => [['categoria' => ['1', '2']]],
             'texto muy largo' => [['q' => str_repeat('a', 500)]],
         ];
@@ -106,7 +115,7 @@ class CatalogoFiltrosTest extends TestCase
         // Responde 200 (nunca 500) y no muestra ofertas de más por una inyección.
         $respuesta = $this->catalogo($parametros);
 
-        if (isset($parametros['q'])) {
+        if (is_string($parametros['q'] ?? null)) {
             $respuesta->assertDontSee('Tomate perita')->assertDontSee('Lechuga criolla');
         }
     }
