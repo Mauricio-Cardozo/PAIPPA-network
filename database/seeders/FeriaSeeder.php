@@ -66,7 +66,7 @@ class FeriaSeeder extends Seeder
          * Orden fijo: así no elegimos productos al azar y garantizamos
          * que todos terminen teniendo al menos una oferta publicada.
          */
-        $productos = Producto::orderBy('id')->get();
+        $productos = Producto::with('categoria')->orderBy('id')->get();
 
         $productoIndice = 0;
 
@@ -158,8 +158,8 @@ class FeriaSeeder extends Seeder
 
                             'disponible_desde' => today(),
 
-                            // Máximo permitido: 7 días.
-                            'vigente_hasta' => today()->addDays(6),
+                            // El máximo que permite la categoría (RN-05).
+                            'vigente_hasta' => today()->addDays($producto->diasVigencia() - 1),
 
                             'promocion' => false,
                             'entrega_domicilio' => false,

@@ -190,7 +190,15 @@ php artisan tinker --execute='$u = App\Models\User::where("email", "<correo>")->
 3. Las migraciones nuevas se ejecutan solas al arrancar.
 4. Revisar los registros en Deployments → View logs.
 
-**Limitaciones:** el sistema de archivos del contenedor se reinicia en cada despliegue, así que una imagen que suba un administrador desde el panel se pierde al volver a publicar (las imágenes de demostración están en el repositorio). Para conservarlas hay que agregar un volumen montado en `storage/app/public`. Tampoco hay un servicio de tareas programadas: el borrado de los clics de más de 12 meses (`model:prune`) se puede ejecutar desde la consola con `php artisan schedule:run` o agregando un servicio con Cron Schedule.
+**Volumen para las fotos de las ofertas:** el sistema de archivos del contenedor se reinicia en cada despliegue. Para que las fotos que se suben a las ofertas no se pierdan, el servicio de la aplicación necesita un volumen:
+
+1. En el proyecto de Railway, clic derecho sobre el fondo → Volume, y elegir el servicio PAIPPA-network.
+2. En la ruta de montaje (mount path) poner `/app/storage/app/public/ofertas`. Railway guarda el proyecto en `/app`.
+3. Confirmar con Deploy.
+
+El volumen **no** se monta en `storage/app/public`: taparía `productos/`, donde están las fotos de ejemplo que vienen en el repositorio. Conviene montarlo antes de cargar fotos, porque las que ya estén en el contenedor no se copian al volumen. Con un volumen, cada despliegue corta el sitio por un momento. La copia de la base (sección 7) no incluye estas fotos: el volumen tiene sus propios backups.
+
+**Limitaciones:** las fotos que se suben a los **productos** desde el panel se pierden al volver a publicar, porque Railway permite un solo volumen por servicio. Para conservar una, se agrega al repositorio en `storage/app/public/productos`. Tampoco hay un servicio de tareas programadas: el borrado de los clics de más de 12 meses (`model:prune`) se puede ejecutar desde la consola con `php artisan schedule:run` o agregando un servicio con Cron Schedule.
 
 ### 6.6 Alternativa: hosting compartido
 

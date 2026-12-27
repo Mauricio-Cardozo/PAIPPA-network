@@ -22,6 +22,16 @@
                     <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
                 </div>
 
+                <div>
+                    <x-input-label for="dias_vigencia" value="Días que vale una oferta" />
+                    <x-text-input id="dias_vigencia" name="dias_vigencia" type="number" min="1" max="90" class="mt-1 block w-full"
+                                  :value="old('dias_vigencia', $categoria->dias_vigencia ?? \App\Models\Categoria::DIAS_VIGENCIA)" required />
+                    <p class="mt-1 text-xs text-gray-500">
+                        Pasados esos días hay que actualizarla. Para verdura fresca, 7; los elaborados y las artesanías pueden durar más.
+                    </p>
+                    <x-input-error :messages="$errors->get('dias_vigencia')" class="mt-2" />
+                </div>
+
                 <div class="flex gap-3">
                     <x-primary-button>Guardar</x-primary-button>
                     <a href="{{ route('admin.categorias.index') }}" class="px-4 py-2 text-sm text-gray-600 hover:underline">Cancelar</a>

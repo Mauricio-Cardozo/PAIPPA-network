@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Categoria;
 use App\Models\Feriante;
 use App\Models\Oferta;
 use App\Models\Producto;
@@ -115,6 +116,27 @@ class OfertaTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())
             ->patch(route('admin.ofertas.stock', $oferta), ['cantidad_disponible' => '3', 'vigente_hasta' => '2026-12-05'])
             ->assertSessionHasErrors('vigente_hasta');
+    }
+
+    #[Test]
+    public function la_vigencia_maxima_depende_de_la_categoria_del_producto(): void
+    {
+        $artesania = Producto::factory()->create(['categoria_id' => Categoria::factory()->create(['dias_vigencia' => 30])->id]);
+        $admin = User::factory()->admin()->create();
+
+        // 30 días contando el primero: del 25/11 al 24/12.
+        $this->actingAs($admin)
+            ->post(route('admin.ofertas.store'), $this->datos(['producto_id' => $artesania->id, 'vigente_hasta' => '2026-12-25']))
+            ->assertSessionHasErrors(['vigente_hasta' => 'La oferta puede estar vigente como máximo 30 días: después hay que actualizarla.']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.ofertas.store'), $this->datos(['producto_id' => $artesania->id, 'vigente_hasta' => '2026-12-24']))
+            ->assertSessionHasNoErrors();
+
+        // La actualización rápida usa el mismo límite.
+        $this->actingAs($admin)
+            ->patch(route('admin.ofertas.stock', Oferta::firstOrFail()), ['cantidad_disponible' => '3', 'vigente_hasta' => '2026-12-20'])
+            ->assertSessionHasNoErrors();
     }
 
     #[Test]

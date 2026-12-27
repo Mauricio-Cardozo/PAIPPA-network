@@ -45,11 +45,13 @@ class CatalogoController extends Controller
 
         return view('catalogo.index', [
             'ofertas' => $ofertas,
+            // Sin ofertas, el mensaje cambia si se estaba buscando algo.
+            'hayFiltros' => array_filter($filtros) !== [],
             // Listas para los selectores del formulario de filtros.
             'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre']),
             // Las itinerantes que ya pasaron no se ofrecen en el filtro.
             'ferias' => Feria::proximas()->orderBy('nombre')->get(['id', 'nombre']),
-            // PAI-151: días y horarios para «Cómo comprar».
+            // PAI-151: días y horarios de la portada.
             'feriasHorarios' => Feria::proximas()->orderBy('nombre')->get(),
             'whatsappPaippa' => config('services.paippa.whatsapp_comercializacion') ?: null,
         ]);

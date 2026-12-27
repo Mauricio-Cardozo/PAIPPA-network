@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Categoria;
 use App\Models\Oferta;
 use Illuminate\Console\Command;
 
@@ -34,12 +35,13 @@ class RenovarOfertasDemo extends Command
             ->whereNull('cerrada_at')
             ->where('vigente_hasta', '<', today()->toDateString())
             ->whereHas('feriante', fn ($q) => $q->where('telefono_whatsapp', 'like', self::TELEFONO_FICTICIO.'%'))
+            ->with('producto.categoria')
             ->get();
 
         // Una por una y no con un update masivo: así cada cambio queda en el historial (RN-15).
         $vencidas->each(fn (Oferta $oferta) => $oferta->update([
             'disponible_desde' => today(),
-            'vigente_hasta' => today()->addDays(6),
+            'vigente_hasta' => today()->addDays(($oferta->producto?->diasVigencia() ?? Categoria::DIAS_VIGENCIA) - 1),
         ]));
 
         $this->info("Ofertas de ejemplo renovadas: {$vencidas->count()}.");

@@ -32,6 +32,9 @@ Route::get('/mapa/puntos', [MapaController::class, 'puntos'])->name('mapa.puntos
 // vista pública del mapa con Leaflet y OpenStreetMap.
 Route::view('/mapa', 'mapa')->name('mapa');
 
+// qué es el PAIPPA y para qué sirve la plataforma
+Route::view('/quienes-somos', 'quienes-somos')->name('quienes-somos');
+
 // guarda el contacto como destino y envía al visitante al login.
 Route::get('/login/contacto/{oferta}', function (Oferta $oferta) {
     session()->put(

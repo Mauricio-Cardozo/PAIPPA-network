@@ -37,6 +37,12 @@ class Producto extends Model
         return $this->imagen ? Storage::disk('public')->url($this->imagen) : null;
     }
 
+    /** Días que puede estar vigente una oferta de este producto: los de su categoría (RN-05). */
+    public function diasVigencia(): int
+    {
+        return $this->categoria?->dias_vigencia ?? Categoria::DIAS_VIGENCIA;
+    }
+
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class);

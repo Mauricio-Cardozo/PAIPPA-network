@@ -18,11 +18,11 @@ class ComoComprarTest extends TestCase
         $this->travelTo('2026-11-27 10:00:00');
     }
 
-    /** Solo el HTML de la sección «Cómo comprar». */
+    /** Solo el HTML de la lista de ferias de la portada. */
     private function seccion(): string
     {
         $html = $this->get(route('catalogo'))->assertOk()->getContent();
-        $inicio = strpos($html, 'aria-labelledby="como-comprar"');
+        $inicio = strpos($html, 'aria-labelledby="ferias"');
 
         return substr($html, $inicio, strpos($html, '</section>', $inicio) - $inicio);
     }

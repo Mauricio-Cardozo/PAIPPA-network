@@ -13,12 +13,20 @@ export default {
         extend: {
             colors: {
                 paippa: {
+                    // Verde de las acciones; los azules salen del logo del instituto.
                     green: "#2F7D32",
+                    marino: "#1F124A",
+                    azul: "#22688A",
+                    cielo: "#EAF3F7",
+                    linea: "#D3E0E7",
+                    tinta: "#26304A",
+                    gris: "#56637A",
                     white: "#FFFFFF",
                 },
             },
             fontFamily: {
                 sans: ["Figtree", ...defaultTheme.fontFamily.sans],
+                titulo: ["Archivo", ...defaultTheme.fontFamily.sans],
             },
         },
     },
